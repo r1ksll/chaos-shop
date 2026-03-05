@@ -9,27 +9,21 @@ use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the categories.
-     */
+    
     public function index()
     {
         $categories = Category::with('parent')->latest()->paginate(15);
         return view('admin.categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new category.
-     */
+   
     public function create()
     {
         $categories = Category::whereNull('parent_id')->get();
         return view('admin.categories.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created category in storage.
-     */
+   
     public function store(Request $request)
     {
         $request->validate([
@@ -44,7 +38,7 @@ class CategoryController extends Controller
 
         $data = $request->all();
         
-        // Генерируем slug если не указан
+        
         if (empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
@@ -57,9 +51,7 @@ class CategoryController extends Controller
             ->with('success', 'Категория успешно создана');
     }
 
-    /**
-     * Show the form for editing the specified category.
-     */
+  
     public function edit($id)
     {
         $category = Category::findOrFail($id);
@@ -69,9 +61,7 @@ class CategoryController extends Controller
         return view('admin.categories.edit', compact('category', 'categories'));
     }
 
-    /**
-     * Update the specified category in storage.
-     */
+    
     public function update(Request $request, $id)
     {
         $category = Category::findOrFail($id);
@@ -88,7 +78,7 @@ class CategoryController extends Controller
 
         $data = $request->all();
         
-        // Генерируем slug если не указан
+       
         if (empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
@@ -101,20 +91,18 @@ class CategoryController extends Controller
             ->with('success', 'Категория успешно обновлена');
     }
 
-    /**
-     * Remove the specified category from storage.
-     */
+   
     public function destroy($id)
     {
         $category = Category::findOrFail($id);
         
-        // Проверяем, есть ли товары в этой категории
+      
         if ($category->products()->count() > 0) {
             return redirect()->route('admin.categories.index')
                 ->with('error', 'Нельзя удалить категорию, в которой есть товары');
         }
         
-        // Проверяем, есть ли подкатегории
+        
         if ($category->children()->count() > 0) {
             return redirect()->route('admin.categories.index')
                 ->with('error', 'Нельзя удалить категорию, у которой есть подкатегории');

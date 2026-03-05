@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('categories', function (Blueprint $table) {
-            // Проверяем существование столбцов перед добавлением
+            
             if (!Schema::hasColumn('categories', 'description')) {
                 $table->text('description')->nullable()->after('slug');
             }
@@ -26,7 +26,7 @@ return new class extends Migration
                 $table->integer('order')->default(0)->after('parent_id');
             }
             
-            // Удаляем существующие поля type и gender если они есть
+            
             if (Schema::hasColumn('categories', 'type')) {
                 $table->dropColumn('type');
             }
@@ -42,7 +42,7 @@ return new class extends Migration
         Schema::table('categories', function (Blueprint $table) {
             $table->dropColumn(['description', 'image', 'is_active', 'order']);
             
-            // Восстанавливаем удаленные поля
+           
             $table->string('type')->nullable();
             $table->string('gender')->nullable();
         });

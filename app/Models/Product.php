@@ -44,7 +44,7 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
-    // Переименовали с images на productImages
+    
     public function productImages()
     {
         return $this->hasMany(ProductImage::class)->orderBy('order_num');

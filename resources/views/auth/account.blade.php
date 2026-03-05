@@ -3,7 +3,7 @@
 @section('content')
 <div class="container py-5">
     <div class="row">
-        <!-- Левое меню -->
+        
         <div class="col-md-3 mb-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
@@ -41,16 +41,16 @@
             </div>
         </div>
         
-        <!-- Основной контент -->
+        
         <div class="col-md-9">
-            <!-- Приветствие -->
+            
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
                     <h4 class="card-title mb-0">Добро пожаловать, {{ auth()->user()->first_name }}!</h4>
                 </div>
             </div>
             
-            <!-- Информация о пользователе -->
+            
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-0 py-3">
                     <h5 class="mb-0">Мои данные</h5>
@@ -105,7 +105,7 @@
                 </div>
             </div>
             
-            <!-- Последние заказы -->
+            
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 py-3">
                     <h5 class="mb-0">Последние заказы</h5>

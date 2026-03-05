@@ -257,7 +257,7 @@
     }
     
     function addToCart(productId) {
-        // Перенаправляем на страницу товара для выбора размера
+       
         window.location.href = `/product/${productId}`;
     }
 </script>

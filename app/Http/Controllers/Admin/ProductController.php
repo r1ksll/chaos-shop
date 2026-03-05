@@ -11,27 +11,21 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the products.
-     */
+    
     public function index()
     {
         $products = Product::with('category', 'mainImage')->latest()->paginate(15);
         return view('admin.products.index', compact('products'));
     }
 
-    /**
-     * Show the form for creating a new product.
-     */
+    
     public function create()
     {
         $categories = Category::all();
         return view('admin.products.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created product in storage.
-     */
+    
     public function store(Request $request)
     {
         $request->validate([
@@ -59,7 +53,7 @@ class ProductController extends Controller
 
         $product = Product::create($data);
 
-        // Обработка изображений
+        
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
                 $path = $image->store('products', 'public');
@@ -77,19 +71,15 @@ class ProductController extends Controller
             ->with('success', 'Товар успешно создан');
     }
 
-    /**
-     * Show the form for editing the specified product.
-     */
+   
     public function edit($id)
     {
-        $product = Product::with('images')->findOrFail($id);
+        $product = Product::with('productImages', 'category')->findOrFail($id);
         $categories = Category::all();
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
-    /**
-     * Update the specified product in storage.
-     */
+    
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
@@ -117,19 +107,31 @@ class ProductController extends Controller
 
         $product->update($data);
 
+        
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $image) {
+                $path = $image->store('products', 'public');
+                
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $path,
+                    'is_main' => ($product->productImages->count() === 0 && $index === 0) ? 1 : 0,
+                    'order_num' => $product->productImages->count() + $index
+                ]);
+            }
+        }
+
         return redirect()->route('admin.products.index')
             ->with('success', 'Товар успешно обновлен');
     }
 
-    /**
-     * Remove the specified product from storage.
-     */
+    
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
         
-        // Удаляем связанные изображения
-        foreach ($product->images as $image) {
+        
+        foreach ($product->productImages as $image) {
             Storage::disk('public')->delete($image->image_path);
             $image->delete();
         }

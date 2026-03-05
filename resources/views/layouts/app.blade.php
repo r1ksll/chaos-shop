@@ -6,19 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>CHAOS - Интернет-магазин одежды</title>
     
-    <!-- Bootstrap CSS -->
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <!-- Font Awesome -->
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            padding-top: 70px; /* Отступ для фиксированной шапки */
+            padding-top: 70px; 
         }
         
-        /* Фиксированная шапка */
+        
         .header-fixed {
             position: fixed;
             top: 0;
@@ -30,7 +30,7 @@
             padding: 15px 0;
         }
         
-        /* Логотип */
+        
         .logo-chaos {
             font-size: 28px;
             font-weight: 700;
@@ -40,7 +40,7 @@
             margin: 0;
         }
         
-        /* Кнопки навигации */
+        
         .nav-btn {
             color: #000;
             text-decoration: none;
@@ -54,7 +54,7 @@
             opacity: 0.7;
         }
         
-        /* Бейджи для счетчиков */
+        
         .nav-badge {
             font-size: 10px;
             padding: 2px 5px;
@@ -67,21 +67,21 @@
     @stack('styles')
 </head>
 <body>
-    <!-- Header -->
+    
     @include('partials.header')
     
-    <!-- Main Content -->
+    
     <main class="container mt-4">
         @yield('content')
     </main>
     
-    <!-- Footer -->
+    
     @include('partials.footer')
     
-    <!-- Bootstrap JS -->
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- jQuery -->
+    
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     
     @stack('scripts')

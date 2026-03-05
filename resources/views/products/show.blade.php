@@ -105,11 +105,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer !important; /* Принудительно делаем курсор указателем */
+        cursor: pointer !important; 
         transition: all 0.3s;
         font-weight: 500;
         padding: 0 10px;
-        user-select: none; /* Запрещаем выделение текста */
+        user-select: none; 
     }
     
     .size-btn:hover,
@@ -248,7 +248,7 @@
 @section('content')
 <div class="container py-4">
     <div class="row">
-        <!-- Левая колонка с изображениями -->
+        
         <div class="col-lg-6 mb-4">
             <div class="product-gallery">
                 @php
@@ -287,7 +287,7 @@
             </div>
         </div>
         
-        <!-- Правая колонка с информацией -->
+        
         <div class="col-lg-6">
             <h1 class="product-title">{{ $product->name }}</h1>
             <p class="product-article">Артикул: {{ $product->article }}</p>
@@ -310,7 +310,7 @@
             <form action="{{ route('cart.add', $product->id) }}" method="POST" id="addToCartForm">
                 @csrf
                 
-                <!-- Выбор размера -->
+                
                 @php
                     $sizesArray = [];
                     if (!empty($product->sizes)) {
@@ -336,7 +336,7 @@
                 </div>
                 @endif
                 
-                <!-- Выбор количества -->
+                
                 <div class="quantity-selector">
                     <h5 class="mb-0">Количество:</h5>
                     <div class="quantity-controls">
@@ -348,7 +348,7 @@
                     <span class="stock-info">В наличии: {{ $product->stock ?? 10 }} шт.</span>
                 </div>
                 
-                <!-- Кнопки действий -->
+                
                 <div class="action-buttons">
                     <button type="submit" class="add-to-cart">
                         <i class="fas fa-shopping-cart me-2"></i>ДОБАВИТЬ В КОРЗИНУ
@@ -365,7 +365,7 @@
         </div>
     </div>
     
-    <!-- Описание товара -->
+    
     <div class="product-description">
         <h3>ОПИСАНИЕ ТОВАРА</h3>
         <p>{{ $product->description }}</p>
@@ -401,13 +401,13 @@
        
         document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
         
-        // Добавляем активный класс выбранной кнопке
+       
         element.classList.add('active');
         
-        // Сохраняем выбранный размер
+        
         selectedSize = size;
         
-        // Записываем в скрытое поле
+        
         document.getElementById('selectedSize').value = size;
         
         console.log('Выбран размер:', size);

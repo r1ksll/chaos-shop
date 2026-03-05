@@ -21,7 +21,7 @@
             <div class="d-flex align-items-center">
                 <div class="d-none d-lg-flex align-items-center">
                     
-                    {{-- СПЕЦИАЛЬНАЯ КНОПКА ДЛЯ АДМИНА --}}
+                    
                     @auth
                         @if(auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="btn btn-dark me-2" style="border-radius: 4px; padding: 6px 12px; font-size: 13px; text-transform: uppercase; font-weight: 500;">
@@ -110,7 +110,7 @@
             </a>
         </div>
         
-        {{-- СПЕЦИАЛЬНЫЙ БЛОК ДЛЯ АДМИНА В МОБИЛЬНОМ МЕНЮ --}}
+        
         @auth
             @if(auth()->user()->is_admin)
             <div class="mb-3 p-3" style="background: #000; border-radius: 8px;">

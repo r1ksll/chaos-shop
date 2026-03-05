@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            // Добавляем недостающие поля
+            
             if (!Schema::hasColumn('products', 'short_description')) {
                 $table->text('short_description')->nullable()->after('description');
             }
@@ -30,7 +30,7 @@ return new class extends Migration
                 $table->integer('sales_count')->default(0)->after('views');
             }
             
-            // Изменяем существующие поля если нужно
+            
             if (Schema::hasColumn('products', 'old_price')) {
                 $table->decimal('old_price', 10, 2)->nullable()->change();
             }
@@ -52,7 +52,7 @@ return new class extends Migration
                 'sales_count'
             ]);
             
-            // Восстанавливаем оригинальные типы
+            
             if (Schema::hasColumn('products', 'old_price')) {
                 $table->decimal('old_price', 8, 2)->nullable()->change();
             }
