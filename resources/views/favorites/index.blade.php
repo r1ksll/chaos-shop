@@ -4,11 +4,22 @@
 
 @section('styles')
 <style>
+    .favorites-header {
+        padding: 20px 0;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 20px;
+    }
+    
+    .favorites-header h1 {
+        font-size: 24px;
+        font-weight: 400;
+    }
+    
     .favorites-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 30px;
-        margin-top: 30px;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
     }
     
     .favorite-card {
@@ -18,51 +29,91 @@
     }
     
     .favorite-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .favorite-image-container {
+        position: relative;
+        overflow: hidden;
     }
     
     .favorite-image {
-        width: 100%;
-        height: 350px;
+        width: 50%;
+        height: 220px;
         object-fit: cover;
     }
     
     .favorite-info {
-        padding: 15px;
+        padding: 12px;
     }
     
     .favorite-name {
-        font-size: 14px;
-        margin-bottom: 5px;
-        height: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 3px;
+        height: 36px;
         overflow: hidden;
+        line-height: 1.4;
+    }
+    
+    .favorite-name a {
+        color: #000;
+        text-decoration: none;
+    }
+    
+    .favorite-name a:hover {
+        text-decoration: underline;
     }
     
     .favorite-article {
         color: #999;
-        font-size: 11px;
-        margin-bottom: 10px;
+        font-size: 10px;
+        margin-bottom: 8px;
     }
     
     .favorite-price {
-        font-weight: 600;
-        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px;
     }
     
-    .favorite-old-price {
+    .current-price {
+        font-weight: 600;
+        font-size: 14px;
+        color: #000;
+    }
+    
+    .old-price {
         text-decoration: line-through;
         color: #999;
-        font-size: 12px;
-        margin-left: 8px;
+        font-size: 11px;
+    }
+    
+    .add-to-cart-btn {
+        background: #000;
+        color: white;
+        border: none;
+        padding: 8px;
+        width: 100%;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .add-to-cart-btn:hover {
+        background: #333;
     }
     
     .remove-favorite {
         position: absolute;
-        top: 10px;
-        right: 10px;
-        width: 35px;
-        height: 35px;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
         background: white;
         border: 1px solid #eee;
         border-radius: 50%;
@@ -72,6 +123,7 @@
         cursor: pointer;
         transition: all 0.3s;
         z-index: 10;
+        font-size: 12px;
     }
     
     .remove-favorite:hover {
@@ -86,50 +138,91 @@
     }
     
     .empty-favorites i {
-        font-size: 80px;
+        font-size: 60px;
         color: #ddd;
+        margin-bottom: 15px;
+    }
+    
+    .empty-favorites h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        font-weight: 400;
+    }
+    
+    .empty-favorites p {
+        color: #999;
         margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .continue-shopping {
+        background: #000;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-weight: 500;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-block;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .continue-shopping:hover {
+        background: #333;
+        color: white;
     }
 </style>
 @endsection
 
 @section('content')
-<div class="container py-5">
-    <h1 class="mb-4">ИЗБРАННОЕ</h1>
+<div class="container">
+    <div class="favorites-header">
+        <h1>ИЗБРАННОЕ</h1>
+    </div>
     
     @if(isset($favorites) && $favorites->count() > 0)
     <div class="favorites-grid">
         @foreach($favorites as $favorite)
         <div class="favorite-card" id="favorite-{{ $favorite->id }}">
-            <div class="remove-favorite" onclick="removeFromFavorites({{ $favorite->product_id }}, this)">
+            <div class="remove-favorite" onclick="removeFromFavorites({{ $favorite->product_id }})">
                 <i class="fas fa-times"></i>
             </div>
             
-            <a href="{{ route('products.show', $favorite->product_id) }}" class="text-decoration-none text-dark">
-                @if($favorite->product->mainImage)
-                    <img src="{{ $favorite->product->mainImage->image_url }}" 
-                         class="favorite-image" 
-                         alt="{{ $favorite->product->name }}">
-                @else
-                    <img src="https://via.placeholder.com/350x400/eee/666?text=CHAOS" 
-                         class="favorite-image" 
-                         alt="{{ $favorite->product->name }}">
-                @endif
+            <div class="favorite-image-container">
+                <a href="{{ route('products.show', $favorite->product_id) }}">
+                    @if($favorite->product->mainImage)
+                        <img src="{{ $favorite->product->mainImage->image_url }}" 
+                             class="favorite-image" 
+                             alt="{{ $favorite->product->name }}">
+                    @else
+                        <img src="https://via.placeholder.com/180x220/eee/666?text=CHAOS" 
+                             class="favorite-image" 
+                             alt="{{ $favorite->product->name }}">
+                    @endif
+                </a>
+            </div>
+            
+            <div class="favorite-info">
+                <h3 class="favorite-name">
+                    <a href="{{ route('products.show', $favorite->product_id) }}">
+                        {{ $favorite->product->name }}
+                    </a>
+                </h3>
+                <p class="favorite-article">Арт. {{ $favorite->product->article }}</p>
                 
-                <div class="favorite-info">
-                    <h3 class="favorite-name">{{ $favorite->product->name }}</h3>
-                    <p class="favorite-article">Арт. {{ $favorite->product->article }}</p>
-                    
-                    <div class="favorite-price">
-                        {{ number_format($favorite->product->price, 0, '', ' ') }} RUB
-                        @if($favorite->product->old_price)
-                            <span class="favorite-old-price">
-                                {{ number_format($favorite->product->old_price, 0, '', ' ') }} RUB
-                            </span>
-                        @endif
-                    </div>
+                <div class="favorite-price">
+                    <span class="current-price">{{ number_format($favorite->product->price, 0, '', ' ') }} ₽</span>
+                    @if($favorite->product->old_price)
+                        <span class="old-price">{{ number_format($favorite->product->old_price, 0, '', ' ') }} ₽</span>
+                    @endif
                 </div>
-            </a>
+                
+                <button class="add-to-cart-btn" onclick="addToCart({{ $favorite->product_id }})">
+                    ДОБАВИТЬ В КОРЗИНУ
+                </button>
+            </div>
         </div>
         @endforeach
     </div>
@@ -137,38 +230,35 @@
     <div class="empty-favorites">
         <i class="far fa-heart"></i>
         <h3>В избранном пока пусто</h3>
-        <p class="text-muted mb-4">Добавляйте товары в избранное, чтобы не потерять их</p>
-        <a href="{{ route('shop.index') }}" class="btn btn-dark px-5 py-3">
-            ПЕРЕЙТИ В КАТАЛОГ
-        </a>
+        <p>Добавляйте понравившиеся товары в избранное</p>
+        
     </div>
     @endif
 </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script>
-    function removeFromFavorites(productId, element) {
+    function removeFromFavorites(productId) {
         if (confirm('Удалить из избранного?')) {
             fetch(`/favorites/${productId}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 }
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    const card = element.closest('.favorite-card');
-                    card.remove();
-                    
-                   
-                    if (document.querySelectorAll('.favorite-card').length === 0) {
-                        location.reload();
-                    }
+                    location.reload();
                 }
             });
         }
     }
+    
+    function addToCart(productId) {
+        // Перенаправляем на страницу товара для выбора размера
+        window.location.href = `/product/${productId}`;
+    }
 </script>
-@endsection
+@endpush

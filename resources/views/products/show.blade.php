@@ -11,7 +11,7 @@
     
     .main-image {
         width: 100%;
-        height: 500px;
+        height: 600px;
         object-fit: cover;
         border: 1px solid #eee;
     }
@@ -21,14 +21,16 @@
         gap: 10px;
         margin-top: 15px;
         overflow-x: auto;
+        padding-bottom: 10px;
     }
     
     .thumbnail {
-        width: 70px;
-        height: 70px;
+        width: 80px;
+        height: 80px;
         object-fit: cover;
         cursor: pointer;
         border: 2px solid transparent;
+        transition: all 0.3s;
         opacity: 0.7;
     }
     
@@ -39,9 +41,15 @@
     }
     
     .product-title {
-        font-size: 28px;
+        font-size: 32px;
         font-weight: 300;
         margin-bottom: 10px;
+    }
+    
+    .product-article {
+        color: #999;
+        font-size: 14px;
+        margin-bottom: 20px;
     }
     
     .price-block {
@@ -52,12 +60,13 @@
     }
     
     .current-price {
-        font-size: 32px;
+        font-size: 36px;
         font-weight: 700;
+        color: #000;
     }
     
     .old-price {
-        font-size: 20px;
+        font-size: 24px;
         color: #999;
         text-decoration: line-through;
         margin-left: 15px;
@@ -72,11 +81,20 @@
         margin-left: 15px;
     }
     
+    .size-selector {
+        margin: 25px 0;
+    }
+    
+    .size-title {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
+    
     .size-options {
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
-        margin: 15px 0;
     }
     
     .size-btn {
@@ -87,8 +105,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer;
+        cursor: pointer !important; /* Принудительно делаем курсор указателем */
         transition: all 0.3s;
+        font-weight: 500;
+        padding: 0 10px;
+        user-select: none; /* Запрещаем выделение текста */
     }
     
     .size-btn:hover,
@@ -98,11 +119,17 @@
         color: white;
     }
     
-    .quantity-control {
+    .quantity-selector {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin: 20px 0;
+        gap: 15px;
+        margin: 25px 0;
+    }
+    
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
     }
     
     .quantity-btn {
@@ -110,26 +137,38 @@
         height: 40px;
         border: 1px solid #ddd;
         background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
         font-size: 18px;
+        font-weight: bold;
         transition: all 0.3s;
     }
     
     .quantity-btn:hover {
         background: #f5f5f5;
+        border-color: #999;
     }
     
     .quantity-input {
-        width: 60px;
+        width: 70px;
         text-align: center;
         border: 1px solid #ddd;
-        padding: 8px;
+        padding: 10px;
+        font-size: 16px;
+    }
+    
+    .stock-info {
+        color: #666;
+        font-size: 14px;
+        margin-left: 10px;
     }
     
     .action-buttons {
         display: flex;
         gap: 15px;
-        margin: 25px 0;
+        margin: 30px 0;
     }
     
     .add-to-cart {
@@ -137,11 +176,13 @@
         background: #000;
         color: white;
         border: none;
-        padding: 15px;
+        padding: 15px 25px;
         font-weight: 600;
         text-transform: uppercase;
-        cursor: pointer;
+        letter-spacing: 1px;
         transition: all 0.3s;
+        cursor: pointer;
+        font-size: 16px;
     }
     
     .add-to-cart:hover {
@@ -152,9 +193,13 @@
         flex: 1;
         background: white;
         border: 1px solid #ddd;
+        padding: 15px;
         font-size: 20px;
         cursor: pointer;
         transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     
     .add-to-favorite:hover {
@@ -167,7 +212,7 @@
     }
     
     .product-description {
-        margin-top: 40px;
+        margin-top: 50px;
         padding: 30px;
         background: #f9f9f9;
     }
@@ -175,6 +220,27 @@
     .product-description h3 {
         margin-bottom: 20px;
         font-size: 24px;
+        font-weight: 500;
+    }
+    
+    .product-description p {
+        line-height: 1.6;
+        color: #666;
+    }
+    
+    .delivery-info {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+    }
+    
+    .delivery-info p {
+        margin-bottom: 5px;
+    }
+    
+    .delivery-info i {
+        margin-right: 10px;
+        color: #000;
     }
 </style>
 @endsection
@@ -182,54 +248,37 @@
 @section('content')
 <div class="container py-4">
     <div class="row">
-        <div class="col-md-6 mb-4">
+        <!-- Левая колонка с изображениями -->
+        <div class="col-lg-6 mb-4">
             <div class="product-gallery">
                 @php
-                    $imageUrl = 'https://via.placeholder.com/600x500/000000/FFFFFF?text=' . urlencode($product->name);
-                    $hasImages = false;
-                    $imagesList = [];
+                    $productImages = $product->productImages;
+                    $hasImages = $productImages && $productImages->count() > 0;
                     
-                    // Проверяем наличие изображений
-                    if ($product->images) {
-                        if (is_object($product->images) && method_exists($product->images, 'count')) {
-                            $hasImages = $product->images->count() > 0;
-                            if ($hasImages) {
-                                $firstImage = $product->images->first();
-                                if ($firstImage && !empty($firstImage->image_url)) {
-                                    $imageUrl = $firstImage->image_url;
-                                }
-                                $imagesList = $product->images;
-                            }
-                        } elseif (is_string($product->images) && !empty($product->images)) {
-                            $imageUrl = $product->images;
-                            $hasImages = true;
-                        }
+                    if ($hasImages) {
+                        $mainImage = $productImages->firstWhere('is_main', true) ?? $productImages->first();
+                        $mainImageUrl = $mainImage->image_url ?? 'https://via.placeholder.com/600x800/000000/FFFFFF?text=' . urlencode($product->name);
+                    } else {
+                        $mainImageUrl = !empty($product->images) ? asset($product->images) : 'https://via.placeholder.com/600x800/000000/FFFFFF?text=' . urlencode($product->name);
                     }
                 @endphp
                 
-                <img src="{{ $imageUrl }}" 
+                <img src="{{ $mainImageUrl }}" 
                      class="main-image w-100" 
                      alt="{{ $product->name }}"
                      id="mainImage"
-                     onerror="this.src='https://via.placeholder.com/600x500/000000/FFFFFF?text=CHAOS'">
+                     onerror="this.src='https://via.placeholder.com/600x800/000000/FFFFFF?text=CHAOS'">
                 
-                @if($hasImages && count($imagesList) > 1)
+                @if($hasImages && $productImages->count() > 1)
                 <div class="thumbnail-images">
-                    @foreach($imagesList as $image)
-                        @php
-                            $thumbUrl = '';
-                            if (is_object($image) && !empty($image->image_url)) {
-                                $thumbUrl = $image->image_url;
-                            } elseif (is_array($image) && !empty($image['image_url'])) {
-                                $thumbUrl = $image['image_url'];
-                            }
-                        @endphp
-                        
-                        @if(!empty($thumbUrl) && $thumbUrl != $imageUrl)
-                        <img src="{{ $thumbUrl }}" 
+                    @foreach($productImages as $image)
+                        @if($image->image_url != $mainImageUrl)
+                        <img src="{{ $image->image_url }}" 
                              class="thumbnail"
                              alt="Thumbnail"
-                             onclick="document.getElementById('mainImage').src = this.src"
+                             onclick="document.getElementById('mainImage').src = this.src;
+                                      document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                                      this.classList.add('active');"
                              onerror="this.style.display='none'">
                         @endif
                     @endforeach
@@ -238,14 +287,19 @@
             </div>
         </div>
         
-        <div class="col-md-6">
+        <!-- Правая колонка с информацией -->
+        <div class="col-lg-6">
             <h1 class="product-title">{{ $product->name }}</h1>
-            <p class="text-muted">Арт. {{ $product->article }}</p>
+            <p class="product-article">Артикул: {{ $product->article }}</p>
             
             <div class="price-block">
+                @php
+                    $hasDiscount = $product->old_price && $product->old_price > 0 && $product->old_price > $product->price;
+                @endphp
+                
                 <span class="current-price">{{ number_format($product->price, 0, '', ' ') }} ₽</span>
                 
-                @if($product->old_price && $product->old_price > $product->price)
+                @if($hasDiscount)
                     <span class="old-price">{{ number_format($product->old_price, 0, '', ' ') }} ₽</span>
                     <span class="discount-badge">
                         -{{ round((($product->old_price - $product->price) / $product->old_price) * 100) }}%
@@ -253,9 +307,10 @@
                 @endif
             </div>
             
-            <form action="{{ route('cart.add', $product->id) }}" method="POST" id="cartForm">
+            <form action="{{ route('cart.add', $product->id) }}" method="POST" id="addToCartForm">
                 @csrf
                 
+                <!-- Выбор размера -->
                 @php
                     $sizesArray = [];
                     if (!empty($product->sizes)) {
@@ -268,67 +323,112 @@
                 @endphp
                 
                 @if(!empty($sizesArray))
-                <div class="mb-3">
-                    <h5>Размер:</h5>
+                <div class="size-selector">
+                    <h5 class="size-title">Выберите размер:</h5>
                     <div class="size-options">
                         @foreach($sizesArray as $size)
                             @if(!empty($size))
-                            <div class="size-btn" onclick="selectSize(this, '{{ $size }}')">{{ $size }}</div>
+                            <button type="button" class="size-btn" onclick="selectSize(this, '{{ $size }}')">{{ $size }}</button>
                             @endif
                         @endforeach
                     </div>
-                    <input type="hidden" name="size" id="selectedSize">
+                    <input type="hidden" name="size" id="selectedSize" value="">
                 </div>
                 @endif
                 
-                <div class="quantity-control">
-                    <h5 class="mb-0 me-3">Количество:</h5>
-                    <button type="button" class="quantity-btn" onclick="changeQuantity(-1)">-</button>
-                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ $product->stock ?? 10 }}" class="quantity-input" readonly>
-                    <button type="button" class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                <!-- Выбор количества -->
+                <div class="quantity-selector">
+                    <h5 class="mb-0">Количество:</h5>
+                    <div class="quantity-controls">
+                        <button type="button" class="quantity-btn" onclick="changeQuantity(-1)">−</button>
+                        <input type="number" name="quantity" id="quantity" value="1" 
+                               min="1" max="{{ $product->stock ?? 10 }}" class="quantity-input" readonly>
+                        <button type="button" class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                    </div>
+                    <span class="stock-info">В наличии: {{ $product->stock ?? 10 }} шт.</span>
                 </div>
                 
+                <!-- Кнопки действий -->
                 <div class="action-buttons">
                     <button type="submit" class="add-to-cart">
-                        <i class="fas fa-shopping-cart me-2"></i>В КОРЗИНУ
+                        <i class="fas fa-shopping-cart me-2"></i>ДОБАВИТЬ В КОРЗИНУ
                     </button>
                     
-                    <button type="button" class="add-to-favorite" onclick="toggleFavorite({{ $product->id }}, this)">
-                        <i class="far fa-heart"></i>
+                    <button type="button" class="add-to-favorite {{ isset($product->is_favorite) && $product->is_favorite ? 'active' : '' }}" 
+                            onclick="toggleFavorite({{ $product->id }}, this)">
+                        <i class="fa{{ isset($product->is_favorite) && $product->is_favorite ? 's' : 'r' }} fa-heart"></i>
                     </button>
                 </div>
             </form>
+            
+          
         </div>
     </div>
     
+    <!-- Описание товара -->
     <div class="product-description">
-        <h3>Описание</h3>
+        <h3>ОПИСАНИЕ ТОВАРА</h3>
         <p>{{ $product->description }}</p>
+        
         @if($product->material)
         <p><strong>Материал:</strong> {{ $product->material }}</p>
         @endif
+        
+        @if($product->care_instructions)
+        <p><strong>Уход:</strong> {{ $product->care_instructions }}</p>
+        @endif
     </div>
+    
+    @if($product->size_chart)
+    <div class="mt-5">
+        <h3>ТАБЛИЦА РАЗМЕРОВ</h3>
+        <div class="table-responsive">
+            {!! $product->size_chart !!}
+        </div>
+    </div>
+    @endif
 </div>
+
+
 @endsection
 
 @push('scripts')
 <script>
-    function selectSize(element, size) {
-        document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
-        element.classList.add('active');
-        document.getElementById('selectedSize').value = size;
-    }
+    let selectedSize = '';
     
-    function changeQuantity(change) {
+    
+    window.selectSize = function(element, size) {
+       
+        document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
+        
+        // Добавляем активный класс выбранной кнопке
+        element.classList.add('active');
+        
+        // Сохраняем выбранный размер
+        selectedSize = size;
+        
+        // Записываем в скрытое поле
+        document.getElementById('selectedSize').value = size;
+        
+        console.log('Выбран размер:', size);
+    };
+    
+   
+    window.changeQuantity = function(change) {
         const input = document.getElementById('quantity');
         let value = parseInt(input.value) + change;
-        if (value < 1) value = 1;
-        const max = parseInt(input.max) || 10;
+        const min = parseInt(input.min);
+        const max = parseInt(input.max);
+        
+        if (value < min) value = min;
         if (value > max) value = max;
+        
         input.value = value;
-    }
+        console.log('Количество:', value);
+    };
     
-    function toggleFavorite(productId, btn) {
+    
+    window.toggleFavorite = function(productId, btn) {
         @auth
             fetch('/favorites', {
                 method: 'POST',
@@ -353,21 +453,21 @@
                     }
                 }
             })
-            .catch(error => console.error('Error:', error));
+            .catch(error => console.error('Ошибка:', error));
         @else
             window.location.href = '{{ route("login") }}';
         @endauth
-    }
+    };
+    
     
     document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('cartForm');
+        const form = document.getElementById('addToCartForm');
         if (form) {
             form.addEventListener('submit', function(e) {
                 @if(!empty($sizesArray))
-                const size = document.getElementById('selectedSize').value;
-                if (!size) {
+                if (!selectedSize) {
                     e.preventDefault();
-                    alert('Выберите размер');
+                    alert('Пожалуйста, выберите размер');
                     return false;
                 }
                 @endif

@@ -39,36 +39,35 @@ class Product extends Model
         'views' => 'integer',
     ];
 
-    
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    
-    public function images()
+    // Переименовали с images на productImages
+    public function productImages()
     {
         return $this->hasMany(ProductImage::class)->orderBy('order_num');
     }
 
-    
     public function mainImage()
     {
         return $this->hasOne(ProductImage::class)->where('is_main', true);
     }
 
-    
     public function getMainImageUrlAttribute()
     {
         if ($this->mainImage) {
             return $this->mainImage->image_url;
         }
         
+        if (!empty($this->images)) {
+            return asset($this->images);
+        }
         
         return 'https://via.placeholder.com/400x500/eee/666?text=CHAOS';
     }
 
-    
     public function getMainImagePathAttribute()
     {
         if ($this->mainImage) {
@@ -78,19 +77,16 @@ class Product extends Model
         return null;
     }
 
-    
     public function favorites()
     {
         return $this->hasMany(Favorite::class);
     }
 
-    
     public function cartItems()
     {
         return $this->hasMany(CartItem::class);
     }
 
-    
     public function getIsFavoriteAttribute()
     {
         if (!auth()->check()) {
@@ -100,7 +96,6 @@ class Product extends Model
         return $this->favorites()->where('user_id', auth()->id())->exists();
     }
 
-    
     public function getSizesArrayAttribute()
     {
         if (empty($this->sizes)) {
@@ -110,7 +105,6 @@ class Product extends Model
         return explode(',', $this->sizes);
     }
 
-    
     public function getColorsArrayAttribute()
     {
         if (empty($this->colors)) {
@@ -120,7 +114,6 @@ class Product extends Model
         return explode(',', $this->colors);
     }
 
-    
     public function getHasDiscountAttribute()
     {
         $oldPrice = $this->getAttribute('old_price');
@@ -129,7 +122,6 @@ class Product extends Model
         return !empty($oldPrice) && $oldPrice > 0 && $oldPrice > $price;
     }
 
-    
     public function getDiscountPercentAttribute()
     {
         if (!$this->has_discount) {
@@ -142,14 +134,12 @@ class Product extends Model
         return round((($oldPrice - $price) / $oldPrice) * 100);
     }
 
-    
     public function getFormattedPriceAttribute()
     {
         $price = $this->getAttribute('price');
-        return number_format($price, 0, '', ' ') . ' RUB';
+        return number_format($price, 0, '', ' ') . ' ₽';
     }
 
-    
     public function getFormattedOldPriceAttribute()
     {
         $oldPrice = $this->getAttribute('old_price');
@@ -158,28 +148,24 @@ class Product extends Model
             return null;
         }
         
-        return number_format($oldPrice, 0, '', ' ') . ' RUB';
+        return number_format($oldPrice, 0, '', ' ') . ' ₽';
     }
 
-    
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
 
-    
     public function scopePopular($query)
     {
         return $query->where('is_popular', true);
     }
 
-    
     public function scopeNew($query)
     {
         return $query->where('is_new', true);
     }
 
-    
     public function scopeDiscounted($query)
     {
         return $query->whereNotNull('old_price')
@@ -187,7 +173,6 @@ class Product extends Model
                     ->whereColumn('old_price', '>', 'price');
     }
 
-    
     public function scopeSearch($query, $search)
     {
         return $query->where(function($q) use ($search) {

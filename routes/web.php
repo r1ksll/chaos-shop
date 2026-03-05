@@ -28,9 +28,10 @@ Route::get('/category/{slug}', function ($slug) {
         
         $products = \App\Models\Product::whereIn('category_id', $categoryIds)
             ->where('is_active', true)
+            ->with('mainImage')
             ->paginate(12);
     } else {
-        $products = $category->products()->where('is_active', true)->paginate(12);
+        $products = $category->products()->where('is_active', true)->with('mainImage')->paginate(12);
     }
     
     return view('categories.show', compact('category', 'products'));
@@ -43,18 +44,17 @@ Route::get('/category/{parent_slug}/{sub_slug}', function ($parent_slug, $sub_sl
         ->where('parent_id', $parentCategory->id)
         ->firstOrFail();
     
-    $products = $subcategory->products()->where('is_active', true)->paginate(12);
+    $products = $subcategory->products()->where('is_active', true)->with('mainImage')->paginate(12);
     
     return view('categories.subcategory', compact('parentCategory', 'subcategory', 'products'));
 })->name('category.subcategory');
 
 // Страница товара
 Route::get('/product/{id}', function ($id) {
-    $product = \App\Models\Product::with('images', 'category')
+    $product = \App\Models\Product::with('productImages', 'category')
         ->where('is_active', true)
         ->findOrFail($id);
     
-    // Увеличиваем счетчик просмотров
     $product->increment('views');
     
     return view('products.show', compact('product'));
@@ -199,14 +199,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart/add/{product}', function (\App\Models\Product $product) {
         $data = request()->validate([
             'size' => 'required|string',
-            'color' => 'required|string',
             'quantity' => 'required|integer|min:1'
         ]);
         
         $existingItem = \App\Models\CartItem::where('user_id', auth()->id())
             ->where('product_id', $product->id)
             ->where('selected_size', $data['size'])
-            ->where('selected_color', $data['color'])
             ->first();
         
         if ($existingItem) {
@@ -216,7 +214,7 @@ Route::middleware(['auth'])->group(function () {
                 'user_id' => auth()->id(),
                 'product_id' => $product->id,
                 'selected_size' => $data['size'],
-                'selected_color' => $data['color'],
+                'selected_color' => null,
                 'quantity' => $data['quantity']
             ]);
         }
@@ -304,11 +302,6 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-// Админка
-Route::get('/admin', function () {
-    return "<h1>Панель управления Chaos Shop</h1><p>Страница в разработке</p>";
-});
-
 // Подписка на рассылку
 Route::post('/newsletter/subscribe', function () {
     return back()->with('success', 'Вы успешно подписались на рассылку!');
@@ -362,128 +355,6 @@ Route::get('/test-home', function () {
     return view('home.index');
 });
 
-Route::get('/debug-products', function() {
-    echo "<style>
-        body {padding: 20px; font-family: Arial; background: #f5f5f5;}
-        h1 {color: #333; border-bottom: 2px solid #666; padding-bottom: 10px;}
-        h2 {color: #444; margin-top: 30px;}
-        h3 {color: #555;}
-        .success {color: green; font-weight: bold;}
-        .error {color: red; font-weight: bold;}
-        .warning {color: orange; font-weight: bold;}
-        pre {background: #eee; padding: 10px; border-radius: 5px; overflow-x: auto;}
-        code {background: #f0f0f0; padding: 2px 5px; border-radius: 3px;}
-        .card {background: white; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 10px 0;}
-        img {max-width: 200px; border: 1px solid #ccc; margin: 5px;}
-    </style>";
-    
-    echo "<h1>Диагностика популярных товаров</h1>";
-    
-    $popularProducts = \App\Models\Product::where('is_active', 1)
-        ->where('is_popular', 1)
-        ->take(4)
-        ->get();
-    
-    echo "<h2>1. Популярные товары (найдено: <span class='" . ($popularProducts->count() > 0 ? 'success' : 'error') . "'>{$popularProducts->count()}</span>)</h2>";
-    
-    if ($popularProducts->count() === 0) {
-        echo "<div class='card error'>";
-        echo "<p>НЕТ популярных товаров в базе!</p>";
-        echo "<p>Проверьте в таблице products:</p>";
-        echo "<ul>";
-        echo "<li>Поле is_active должно быть = 1</li>";
-        echo "<li>Поле is_popular должно быть = 1</li>";
-        echo "</ul>";
-        
-        $allProducts = \App\Models\Product::take(5)->get(['id', 'name', 'is_active', 'is_popular']);
-        if ($allProducts->count() > 0) {
-            echo "<p>Первые 5 товаров в базе:</p>";
-            echo "<table border='1' cellpadding='5'>";
-            echo "<tr><th>ID</th><th>Название</th><th>is_active</th><th>is_popular</th></tr>";
-            foreach ($allProducts as $p) {
-                echo "<tr>";
-                echo "<td>{$p->id}</td>";
-                echo "<td>{$p->name}</td>";
-                echo "<td class='" . ($p->is_active ? 'success' : 'error') . "'>{$p->is_active}</td>";
-                echo "<td class='" . ($p->is_popular ? 'success' : 'error') . "'>{$p->is_popular}</td>";
-                echo "</tr>";
-            }
-            echo "</table>";
-        }
-        echo "</div>";
-        return;
-    }
-    
-    foreach ($popularProducts as $index => $product) {
-        echo "<div class='card'>";
-        echo "<h3>Товар #" . ($index + 1) . ": <strong>{$product->name}</strong> (ID: {$product->id})</h3>";
-        
-        echo "<p><strong>Данные товара:</strong></p>";
-        echo "<ul>";
-        echo "<li>Цена: {$product->price} RUB</li>";
-        echo "<li>Старая цена: " . ($product->old_price ?: 'нет') . "</li>";
-        echo "<li>is_active: <span class='" . ($product->is_active ? 'success' : 'error') . "'>{$product->is_active}</span></li>";
-        echo "<li>is_popular: <span class='" . ($product->is_popular ? 'success' : 'error') . "'>{$product->is_popular}</span></li>";
-        echo "</ul>";
-        
-        $images = \App\Models\ProductImage::where('product_id', $product->id)->get();
-        
-        echo "<p><strong>Изображения (найдено: <span class='" . ($images->count() > 0 ? 'success' : 'error') . "'>{$images->count()}</span>):</strong></p>";
-        
-        if ($images->count() === 0) {
-            echo "<p class='error'>У товара нет изображений в таблице product_images!</p>";
-            
-            echo "<p>SQL для добавления изображения:</p>";
-            echo "<pre>INSERT INTO product_images (product_id, image_path, is_main, order_num) VALUES ";
-            echo "({$product->id}, 'images/product/g" . ($index + 1) . ".jpg', 1, 1);</pre>";
-        } else {
-            foreach ($images as $image) {
-                echo "<div style='margin: 15px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9;'>";
-                echo "<p><strong>Изображение ID: {$image->id}</strong></p>";
-                echo "<p>Путь в БД: <code>{$image->image_path}</code></p>";
-                echo "<p>is_main: <span class='" . ($image->is_main ? 'success' : 'warning') . "'>{$image->is_main}</span></p>";
-                
-                $imageModel = new \App\Models\ProductImage();
-                $imageModel->image_path = $image->image_path;
-                
-                $imageUrl = $imageModel->image_url;
-                echo "<p>Сгенерированный URL: <code>{$imageUrl}</code></p>";
-                
-                $fullPath = $imageModel->full_path;
-                echo "<p>Полный путь на сервере: <code>" . (strlen($fullPath) > 100 ? substr($fullPath, 0, 100) . '...' : $fullPath) . "</code></p>";
-                
-                if ($fullPath && file_exists($fullPath)) {
-                    echo "<p class='success'>Файл существует!</p>";
-                    echo "<img src='{$imageUrl}' alt='Изображение товара' onerror='this.style.display=\"none\"'>";
-                } else {
-                    echo "<p class='error'>Файл НЕ существует!</p>";
-                    
-                    echo "<p>Попробуйте разместить файл по одному из путей:</p>";
-                    echo "<ul>";
-                    echo "<li><code>" . public_path('images/product/' . basename($image->image_path)) . "</code></li>";
-                    echo "<li><code>" . public_path($image->image_path) . "</code></li>";
-                    echo "<li><code>" . storage_path('app/public/' . $image->image_path) . "</code></li>";
-                    echo "</ul>";
-                }
-                echo "</div>";
-            }
-        }
-        
-        echo "<p><strong>Главное изображение (через отношение \$product->mainImage):</strong></p>";
-        $mainImage = $product->mainImage;
-        
-        if ($mainImage) {
-            echo "<p class='success'>Найдено: {$mainImage->image_path}</p>";
-            echo "<img src='{$mainImage->image_url}' alt='Главное изображение' onerror='this.style.display=\"none\"'>";
-        } else {
-            echo "<p class='warning'>Нет главного изображения (is_main = 1)</p>";
-            echo "<p>Установите is_main = 1 для одного из изображений товара:</p>";
-            echo "<pre>UPDATE product_images SET is_main = 1 WHERE product_id = {$product->id} LIMIT 1;</pre>";
-        }
-        echo "</div>";
-    }
-});
-
 Route::get('/test-auth', function() {
     echo "<h1>Тест авторизации</h1>";
     
@@ -500,4 +371,73 @@ Route::get('/test-auth', function() {
     
     echo "<hr>";
     echo "<p><a href='/register'>Регистрация</a> | <a href='/login'>Вход</a></p>";
+});
+
+// ==============================================
+// МАРШРУТ ДЛЯ ПРОВЕРКИ АДМИНА
+// ==============================================
+
+Route::get('/check-admin', function () {
+    if (!auth()->check()) {
+        return response()->json([
+            'error' => 'Вы не авторизованы',
+            'login_url' => url('/login')
+        ]);
+    }
+    
+    $user = auth()->user();
+    
+    return response()->json([
+        'id' => $user->id,
+        'name' => $user->name,
+        'email' => $user->email,
+        'is_admin' => isset($user->is_admin) ? $user->is_admin : 'поле отсутствует',
+        'all_attributes' => $user->getAttributes()
+    ]);
+})->middleware('auth');
+
+// ==============================================
+// АДМИН ПАНЕЛЬ (С КОНТРОЛЛЕРАМИ)
+// ==============================================
+
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    
+    // Главная админки
+    Route::get('/', function () {
+        $user = auth()->user();
+        
+        if (!isset($user->is_admin) || $user->is_admin != 1) {
+            abort(403, 'Доступ запрещен. У вас нет прав администратора.');
+        }
+        
+        return view('admin.dashboard');
+    })->name('dashboard');
+    
+    // Управление товарами
+    Route::get('/products', [App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [App\Http\Controllers\Admin\ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [App\Http\Controllers\Admin\ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}/edit', [App\Http\Controllers\Admin\ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}', [App\Http\Controllers\Admin\ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('products.destroy');
+    
+    // Управление категориями
+    Route::get('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/categories/create', [App\Http\Controllers\Admin\CategoryController::class, 'create'])->name('categories.create');
+    Route::post('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'store'])->name('categories.store');
+    Route::get('/categories/{id}/edit', [App\Http\Controllers\Admin\CategoryController::class, 'edit'])->name('categories.edit');
+    Route::put('/categories/{id}', [App\Http\Controllers\Admin\CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{id}', [App\Http\Controllers\Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+    
+    // Управление слайдером
+    Route::get('/sliders', [App\Http\Controllers\Admin\SliderController::class, 'index'])->name('sliders.index');
+    Route::get('/sliders/create', [App\Http\Controllers\Admin\SliderController::class, 'create'])->name('sliders.create');
+    Route::post('/sliders', [App\Http\Controllers\Admin\SliderController::class, 'store'])->name('sliders.store');
+    Route::get('/sliders/{id}/edit', [App\Http\Controllers\Admin\SliderController::class, 'edit'])->name('sliders.edit');
+    Route::put('/sliders/{id}', [App\Http\Controllers\Admin\SliderController::class, 'update'])->name('sliders.update');
+    Route::delete('/sliders/{id}', [App\Http\Controllers\Admin\SliderController::class, 'destroy'])->name('sliders.destroy');
+    
+    // Управление пользователями
+    Route::get('/users', [App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+    Route::delete('/users/{id}', [App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
 });

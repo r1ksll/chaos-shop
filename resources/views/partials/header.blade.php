@@ -1,11 +1,10 @@
 <header class="header-fixed">
     <div class="container">
         <div class="d-flex align-items-center justify-content-between">
-            <!-- Левая часть: Логотип CHAOS -->
+            
             <div class="d-flex align-items-center">
                 <a href="/" class="logo-chaos me-4">CHAOS</a>
                 
-                <!-- Кнопка ОДЕЖДА (только на десктопе) -->
                 <div class="d-none d-lg-block">
                     <div class="dropdown">
                         <a href="#" class="nav-btn dropdown-toggle" id="clothingDropdown" data-bs-toggle="dropdown">
@@ -19,14 +18,18 @@
                 </div>
             </div>
             
-            <!-- Правая часть: все остальные кнопки -->
             <div class="d-flex align-items-center">
-                <!-- Десктоп версия -->
                 <div class="d-none d-lg-flex align-items-center">
-                    <!-- Поиск -->
-                    <a href="/search" class="nav-btn">ПОИСК</a>
                     
-                    <!-- Аккаунт/Войти -->
+                    {{-- СПЕЦИАЛЬНАЯ КНОПКА ДЛЯ АДМИНА --}}
+                    @auth
+                        @if(auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-dark me-2" style="border-radius: 4px; padding: 6px 12px; font-size: 13px; text-transform: uppercase; font-weight: 500;">
+                            <i class="fas fa-cog me-1"></i> АДМИН ПАНЕЛЬ
+                        </a>
+                        @endif
+                    @endauth
+                    
                     @auth
                         <div class="dropdown">
                             <a href="#" class="nav-btn dropdown-toggle" id="accountDropdown" data-bs-toggle="dropdown">
@@ -47,7 +50,6 @@
                         <a href="{{ route('login') }}" class="nav-btn" style="color: #000 !important;">ВОЙТИ</a>
                     @endauth
                     
-                    <!-- Избранное -->
                     @auth
                         <a href="/favorites" class="nav-btn position-relative">
                             ИЗБРАННОЕ
@@ -64,7 +66,6 @@
                         <a href="/login" class="nav-btn" style="color: #000 !important;">ИЗБРАННОЕ</a>
                     @endauth
                     
-                    <!-- Корзина -->
                     @auth
                         <a href="/cart" class="nav-btn position-relative">
                             КОРЗИНА
@@ -82,7 +83,6 @@
                     @endauth
                 </div>
                 
-                <!-- Мобильная версия: бургер меню -->
                 <div class="d-block d-lg-none">
                     <button class="btn border-0 p-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
                         <i class="fas fa-bars fa-lg"></i>
@@ -93,14 +93,13 @@
     </div>
 </header>
 
-<!-- Мобильное меню (оффканвас) -->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="mobileMenu">
     <div class="offcanvas-header border-bottom">
         <h5 class="offcanvas-title">CHAOS</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body">
-        <!-- ОДЕЖДА в мобильном меню -->
+        
         <div class="mb-4">
             <h6 class="mb-3">ОДЕЖДА</h6>
             <a href="/category/mens-clothing" class="d-block py-2 text-decoration-none text-dark">
@@ -111,76 +110,78 @@
             </a>
         </div>
         
-        <div class="border-top pt-3">
-            <a href="/search" class="d-block py-2 text-decoration-none text-dark">
-                <i class="fas fa-search me-2"></i> ПОИСК
+        {{-- СПЕЦИАЛЬНЫЙ БЛОК ДЛЯ АДМИНА В МОБИЛЬНОМ МЕНЮ --}}
+        @auth
+            @if(auth()->user()->is_admin)
+            <div class="mb-3 p-3" style="background: #000; border-radius: 8px;">
+                <a href="{{ route('admin.dashboard') }}" class="d-block text-decoration-none text-white">
+                    <i class="fas fa-cog me-2"></i> <strong>АДМИН-ПАНЕЛЬ</strong>
+                </a>
+            </div>
+            @endif
+        @endauth
+        
+        @auth
+            <a href="/account" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-user me-2"></i> АККАУНТ
             </a>
-            
-            @auth
-                <a href="/account" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-user me-2"></i> АККАУНТ
-                </a>
-                <a href="/favorites" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-heart me-2"></i> ИЗБРАННОЕ
-                    @php
-                        $favoritesCount = auth()->user()->favorites()->count();
-                    @endphp
-                    @if($favoritesCount > 0)
-                        <span class="badge bg-danger rounded-pill float-end">{{ $favoritesCount }}</span>
-                    @endif
-                </a>
-                <a href="/cart" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-shopping-bag me-2"></i> КОРЗИНА
-                    @php
-                        $cartCount = auth()->user()->cartItems()->sum('quantity');
-                    @endphp
-                    @if($cartCount > 0)
-                        <span class="badge bg-danger rounded-pill float-end">{{ $cartCount }}</span>
-                    @endif
-                </a>
-            @else
-                <a href="/login" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-user me-2"></i> ВОЙТИ
-                </a>
-                <a href="/login" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-heart me-2"></i> ИЗБРАННОЕ
-                </a>
-                <a href="/login" class="d-block py-2 text-decoration-none text-dark">
-                    <i class="fas fa-shopping-bag me-2"></i> КОРЗИНА
-                </a>
-            @endauth
-        </div>
+            <a href="/favorites" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-heart me-2"></i> ИЗБРАННОЕ
+                @php
+                    $favoritesCount = auth()->user()->favorites()->count();
+                @endphp
+                @if($favoritesCount > 0)
+                    <span class="badge bg-danger rounded-pill float-end">{{ $favoritesCount }}</span>
+                @endif
+            </a>
+            <a href="/cart" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-shopping-bag me-2"></i> КОРЗИНА
+                @php
+                    $cartCount = auth()->user()->cartItems()->sum('quantity');
+                @endphp
+                @if($cartCount > 0)
+                    <span class="badge bg-danger rounded-pill float-end">{{ $cartCount }}</span>
+                @endif
+            </a>
+        @else
+            <a href="/login" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-user me-2"></i> ВОЙТИ
+            </a>
+            <a href="/login" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-heart me-2"></i> ИЗБРАННОЕ
+            </a>
+            <a href="/login" class="d-block py-2 text-decoration-none text-dark">
+                <i class="fas fa-shopping-bag me-2"></i> КОРЗИНА
+            </a>
+        @endauth
     </div>
 </div>
 
-<!-- Стили для черных кнопок -->
 <style>
-    /* Десктоп кнопки - ЧЕРНЫЕ */
     .nav-btn {
-        color: #000 !important; /* Черный цвет текста */
-        text-decoration: none !important; /* Убираем подчеркивание */
+        color: #000 !important; 
+        text-decoration: none !important; 
         font-size: 14px;
         padding: 8px 12px;
         margin-left: 5px;
         white-space: nowrap;
-        background: none !important; /* Убираем фон */
-        border: none !important; /* Убираем рамку */
+        background: none !important; 
+        border: none !important; 
         cursor: pointer;
     }
     
     .nav-btn:hover {
-        opacity: 0.7 !important; /* Эффект при наведении */
-        color: #000 !important; /* Остаемся черными */
+        opacity: 0.7 !important; 
+        color: #000 !important; 
     }
     
     .nav-btn:active,
     .nav-btn:focus {
-        color: #000 !important; /* Черные при активном состоянии */
-        outline: none !important; /* Убираем обводку */
-        box-shadow: none !important; /* Убираем тень */
+        color: #000 !important; 
+        outline: none !important; 
+        box-shadow: none !important; 
     }
     
-    /* Кнопки в мобильном меню тоже черные */
     .offcanvas-body a {
         color: #000 !important;
     }
@@ -189,7 +190,6 @@
         color: #333 !important;
     }
     
-    /* Бейджи для счетчиков */
     .nav-badge {
         font-size: 10px;
         padding: 2px 5px;
@@ -198,7 +198,6 @@
         right: -5px;
     }
     
-    /* Дропдаун меню */
     .dropdown-menu {
         border-radius: 0;
         border: 1px solid #ddd;

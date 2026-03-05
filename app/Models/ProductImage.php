@@ -20,8 +20,7 @@ class ProductImage extends Model
         'is_main' => 'boolean',
         'order_num' => 'integer',
     ];
-
-    // Связь с товаром
+    
     public function product()
     {
         return $this->belongsTo(Product::class);

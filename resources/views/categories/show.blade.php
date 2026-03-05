@@ -300,21 +300,7 @@
         <div class="col-12">
         @endif
         
-            <!-- Панель сортировки -->
-            <div class="sorting-bar">
-                <div class="product-count">
-                    Найдено {{ $products->total() }} товаров
-                </div>
-                <div>
-                    <select class="sort-select">
-                        <option value="newest">Сначала новинки</option>
-                        <option value="price-low">По возрастанию цены</option>
-                        <option value="price-high">По убыванию цены</option>
-                        <option value="popular">Популярные</option>
-                    </select>
-                </div>
-            </div>
-
+            
             <!-- Сетка товаров -->
             <div class="row">
                 @forelse($products as $product)
